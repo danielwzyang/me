@@ -346,6 +346,65 @@
                     <a class="project-github" href="https://github.com/danielwzyang/ulab-hosting">github</a>
                 </div>
             </article>
+            <article class="project" id="patel">
+                <h2 class="project-title">
+                    patel
+                    <span>2026</span>
+                </h2>
+                <p class="project-desc">
+                    cloud environment on a raspberry pi that lets any ai work with the same files.
+                </p>
+                <div class="project-body" id="patel-body">
+                    <div class="project-content">
+                        <p>
+                            in the last few months of 2026, i started to use ai for a variety of things, like looking for jobs, making tools, and learning / studying.
+                            but as a broke college student, usage limits were always a problem.
+                            i would start working on something on claude, and then i'd have to wait another 5 hours to continue.
+                            this was even worse with studying because the huge pdfs and slides that i uploaded would drain my usage.
+                            i wanted to find a way to save my progress and reduce my token overhead, so i decided to create patel.
+                        </p>
+
+                        <p>
+                            patel is essentially a cloud environment that allows any ai to interact with a shared filesystem.
+                            it runs on a <a href="https://en.wikipedia.org/wiki/Raspberry_Pi_4">raspberry pi 4 model b</a> that i won at <a href="https://www.stuyhacks.org/">a hackathon</a> with some of my friends.
+                            i named it after pi patel from <a href="https://en.wikipedia.org/wiki/Life_of_Pi">life of pi</a> (my login is pi@patel).
+                            it hosts a website using <a href="https://nginx.org/">nginx</a> behind a <a href="https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/">cloudflare tunnel</a> and <a href="https://developers.cloudflare.com/cloudflare-one/access-controls/policies/">cloudflare access policies</a>.
+                            requests get forwarded to the file server / website written in go or the <a href="https://modelcontextprotocol.io/">mcp</a> connector written in python.
+                            patel also uses google's free <a href="https://ai.google.dev/gemini-api/docs">gemini api</a> key to transcribe a variety of document types into markdown to reduce token usage.
+                        </p>
+
+                        <figure>
+                            <a href="assets/patel/files.webp" target="_blank"><img src="assets/patel/files.webp" alt="file browser with class notes open" loading="lazy" width="400" height="300"></a>
+                            <figcaption>patel's file browser with some example notes</figcaption>
+                        </figure>
+
+                        <p>
+                            a few of my friends and family use patel, so they each have their own account.
+                            each account gets a unique linux user, file server, and mcp connector.
+                            every user and their ais are isolated and can't read the other users' files unless they're explicitly shared.
+                        </p>
+
+                        <p>
+                            because ai is still prone to error, i have to keep deployments safe.
+                            the code for patel is hosted on a user without sudo, so it can't deploy anything by itself.
+                            instead, deploys happen with a script that i use on a separate superuser.
+                            it shows me a diff of anything sensitive, then restarts every service that changed.
+                            if anything breaks, the deploy script automatically rolls back to the last working version.
+                        </p>
+
+                        <p>
+                            this was my first project where ai wrote most of the code, so i learned a lot about directing agents and weighing different architectural decisions.
+                            from its very first viable version, i've used patel to work with claude, gemini, and chatgpt at the same time.
+                            patel quickly went from a simple mcp server for my own use to a real product that my friends wanted to get access to.
+                            over time i added features like artifacts (web pages an ai can make and share), public share links, and an <a href="https://www.overleaf.com/">overleaf</a> replacement.
+                            patel has significantly improved my ai workflow and i'm excited to continue optimizing it.
+                        </p>
+                    </div>
+                </div>
+                <div class="project-footer">
+                    <button class="read-more" aria-expanded="false" aria-controls="patel-body">read more</button>
+                </div>
+            </article>
             <article class="project" id="elf-on-the-shelf">
                 <h2 class="project-title">
                     elf on the shelf
@@ -419,6 +478,80 @@
                 <div class="project-footer">
                     <button class="read-more" aria-expanded="false" aria-controls="elf-on-the-shelf-body">read more</button>
                     <a class="project-github" href="https://github.com/danielwzyang/elfontheshelf">github</a>
+                </div>
+            </article>
+            <article class="project" id="sardinometer">
+                <h2 class="project-title">
+                    sardinometer
+                    <span>2026</span>
+                </h2>
+                <p class="project-desc">
+                    esp32 device written in c++ that reports an elevator's floor and congestion live.
+                </p>
+                <div class="project-body" id="sardinometer-body">
+                    <div class="project-content">
+                        <p>
+                            in the first semester at cooper, all engineering students have to take a general engineering course called eid101.
+                            you get put into groups, find a problem, and come up with a prototype solution.
+                            our group decided to fix the elevator crisis:
+                            the main stairs of our building have been closed off for months, making elevator waits extremely long and unpredictable.
+                            there's also no indication of where the elevator is, let alone how full it will be when it eventually comes.
+                            to fix this, we made sir dean, a device composed of an <a href="https://en.wikipedia.org/wiki/ESP32">esp32</a> living inside of a custom box on the elevator ceiling.
+                            he uses two sensors:
+                            a <a href="https://www.adafruit.com/product/6407">barometer</a> and a <a href="https://www.sparkfun.com/sparkfun-qwiic-tof-imager-vl53l5cx.html">time of flight sensor</a>.
+                        </p>
+
+                        <figure>
+                            <img src="assets/sardinometer/sir-dean.webp" alt="sir dean mounted on the elevator ceiling" loading="lazy" width="400" height="432">
+                            <figcaption>sir dean chilling on the ceiling of the local elevator in <a href="https://cooper.edu/about/history/41-cooper-square">41 cs</a></figcaption>
+                        </figure>
+
+                        <p>
+                            the barometer measures the air pressure in the elevator cabin, which is <a href="https://en.wikipedia.org/wiki/Barometric_formula">converted to a height</a>.
+                            that height is then mapped to a floor based on data collected during a full ride across every floor.
+                            this seems like a good solution, but there's a catch: the weather causes pressure to drift significantly, meaning that our algorithm for determining the floor needs to adapt.
+                            in a 5 hour test overnight, the weather drift would have looked like a 10 meter drop.
+                            every time the elevator is still for at least 3 seconds, sir dean updates his base pressure to keep his readings accurate long term.
+                        </p>
+
+                        <figure>
+                            <img src="assets/sardinometer/floors.webp" alt="height measured at each floor during a full ride" loading="lazy" width="400" height="300">
+                            <figcaption>the measured heights of every floor relative to ll2</figcaption>
+                        </figure>
+
+                        <p>
+                            the time of flight sensor uses infrared to map out the cabin floor into a 4x4 grid.
+                            each zone in the grid reports back a perpendicular distance to the sensor, which we use to find out how tall an obstruction in that zone is.
+                            if the obstruction is taller than roughly 3 feet, we count that zone as blocked.
+                        </p>
+
+                        <p>
+                            all of the information about the elevator is displayed in real time on our website.
+                            sir dean uses a service key to send <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods/PATCH">PATCH</a> requests to the <a href="https://supabase.com/">supabase</a> table.
+                            the esp32 is whitelisted by the head of networking to avoid the <a href="https://en.wikipedia.org/wiki/Captive_portal">login portal</a> on our school network.
+                            however, the wifi drops a lot while the elevator is moving.
+                            supabase has since paused our project, but you can find the scaffolding of <a href="https://sardinometer.vercel.app/">our website</a>.
+                        </p>
+
+                        <figure>
+                            <a href="assets/sardinometer/ride.webp" target="_blank"><img src="assets/sardinometer/ride.webp" alt="floor, pressure, and database updates during a test ride" loading="lazy" width="400" height="267"></a>
+                            <figcaption>base pressure resetting and wifi dropping during a test ride</figcaption>
+                        </figure>
+
+                        <p>
+                            i worked mostly on the <a href="https://github.com/danielwzyang/sardinometer/blob/main/sardinometer/sardinometer.ino">firmware</a> for the esp32, and our website design was made with the assistance of claude.
+                        </p>
+
+                        <p>
+                            we ended up testing sir dean in a real elevator with the help of an elevator mechanic.
+                            he was only up there for about 10 minutes, but each of our tests shows that the proof of concept works.
+                            you can see our congestion map updated in real time in <a href="https://www.youtube.com/watch?v=yw0jtpiIaGw">this video</a>.
+                        </p>
+                    </div>
+                </div>
+                <div class="project-footer">
+                    <button class="read-more" aria-expanded="false" aria-controls="sardinometer-body">read more</button>
+                    <a class="project-github" href="https://github.com/danielwzyang/sardinometer">github</a>
                 </div>
             </article>
             <article class="project" id="goldfinger">
