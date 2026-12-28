@@ -161,7 +161,7 @@
 
         .project-body {
             overflow: hidden;
-            transition: height 1000ms ease;
+            transition: height 400ms ease;
             position: relative;
         }
 
@@ -260,6 +260,13 @@
             transform-origin: right;
         }
 
+        .js .project-title,
+        .js .project-desc {
+            cursor: pointer;
+        }
+
+        .js .project-title:hover ~ .project-footer .read-more::after,
+        .js .project-desc:hover ~ .project-footer .read-more::after,
         .read-more:hover::after,
         .project-github:hover::after,
         .read-more:focus-visible::after,
@@ -825,7 +832,7 @@
 
         const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
 
-        function setOpen(project, open, animate = true) {
+        function setOpen(project, open, animate = true, fromTop = false) {
             const body = project.querySelector(".project-body")
             const button = project.querySelector(".read-more")
             if (project.classList.contains("open") === open) return
@@ -851,7 +858,7 @@
                     // keep the button where it was on screen
                     const before = button.getBoundingClientRect().top
                     body.style.height = "0"
-                    window.scrollBy(0, button.getBoundingClientRect().top - before)
+                    if (!fromTop) window.scrollBy(0, button.getBoundingClientRect().top - before)
                 }
                 return
             }
@@ -882,7 +889,8 @@
                     const delta = startHeight - body.offsetHeight
                     window.scrollTo({ top: startY - delta, behavior: "instant" })
                 })
-                observer.observe(body)
+                // closed from the title: that's already on screen, so the page doesn't have to follow the button
+                if (!fromTop) observer.observe(body)
 
                 body.style.height = body.offsetHeight + "px"
                 frame = requestAnimationFrame(() => {
@@ -898,6 +906,10 @@
             project.querySelector(".read-more").addEventListener("click", () => {
                 setOpen(project, !project.classList.contains("open"))
             })
+            project.querySelectorAll(".project-title, .project-desc").forEach(el => el.addEventListener("click", () => {
+                if (getSelection().toString()) return // they're selecting the text
+                setOpen(project, !project.classList.contains("open"), true, true)
+            }))
         })
 
         // danielyang.cc/#goldfinger opens that project
